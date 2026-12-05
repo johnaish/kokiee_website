@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6f0">
+  <title>For Kokiee, with love</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #503d48;
+      --muted: #927d88;
+      --rose: #d97791;
+      --deep-rose: #b94f70;
+      --paper: #fffdf9;
+      --blush: #fff1ed;
+      --line: #f0dfda;
+      --shadow: 0 24px 70px rgba(111, 63, 81, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 12%, rgba(255, 215, 205, .42), transparent 28rem),
+        radial-gradient(ellipse at 92% 78%, rgba(250, 222, 230, .55), transparent 31rem),
+        #fff9f5;
+      font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+
+    button { font: inherit; }
+
+    .petals {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .petal {
+      position: absolute;
+      top: -12vh;
+      left: var(--left);
+      width: 13px;
+      height: 19px;
+      border-radius: 100% 0 100% 0;
+      background: var(--petal-color);
+      opacity: .58;
+      animation: drift var(--duration) linear var(--delay) infinite;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+      50% { transform: translate3d(38px, 52vh, 0) rotate(190deg); }
+      100% { transform: translate3d(-18px, 112vh, 0) rotate(370deg); }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 46px 20px;
+    }
+
+    .book {
+      width: min(100%, 950px);
+      overflow: hidden;
+      border: 1px solid rgba(226, 192, 190, .7);
+      border-radius: 25px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .cover {
+      position: relative;
+      display: grid;
+      min-height: 580px;
+      grid-template-columns: 1.02fr .98fr;
+      align-items: center;
+      gap: 34px;
+      padding: clamp(28px, 7vw, 76px);
+      background:
+        radial-gradient(ellipse at 14% 88%, rgba(255, 220, 213, .5), transparent 38%),
+        linear-gradient(135deg, #fffaf5, #fff0ef);
+      transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .cover[hidden] { display: none; }
+
+    .cover.is-opening {
+      opacity: 0;
+      transform: translateX(-8%) rotateY(12deg);
+      pointer-events: none;
+    }
+
+    .cover-copy { position: relative; z-index: 1; }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--deep-rose);
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 440px;
+      margin: 0;
+      font-size: clamp(3.2rem, 8vw, 5.5rem);
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: .96;
+    }
+
+    h1 span {
+      display: block;
+      margin-top: 12px;
+      color: var(--deep-rose);
+      font-style: italic;
+    }
+
+    .cover-note {
+      max-width: 350px;
+      margin: 24px 0 27px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.75;
+    }
+
+    .open-button, .nav-button, .note-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 49px;
+      padding: 0 21px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: var(--deep-rose);
+      box-shadow: 0 9px 22px rgba(185, 79, 112, .2);
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .open-button:hover, .nav-button:hover:not(:disabled), .note-button:hover {
+      transform: translateY(-2px);
+      background: #a94062;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #e8a4b7;
+      outline-offset: 4px;
+    }
+
+    .cover-photo-wrap {
+      position: relative;
+      width: min(100%, 310px);
+      justify-self: center;
+      padding: 13px 13px 45px;
+      transform: rotate(3deg);
+      background: #fff;
+      box-shadow: 0 16px 38px rgba(94, 58, 68, .18);
+    }
+
+    .cover-photo-wrap::before {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      width: 78px;
+      height: 28px;
+      background: rgba(235, 192, 173, .64);
+      content: "";
+      transform: translateX(-50%) rotate(-4deg);
+    }
+
+    .cover-photo {
+      display: block;
+      width: 100%;
+      height: 330px;
+      object-fit: cover;
+      background: var(--blush);
+    }
+
+    .photo-caption {
+      position: absolute;
+      right: 0;
+      bottom: 12px;
+      left: 0;
+      color: #806a73;
+      font-size: 1rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .flower {
+      position: absolute;
+      right: 5%;
+      bottom: 4%;
+      width: 108px;
+      height: 124px;
+      animation: flower-sway 4s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    .flower .stem {
+      position: absolute;
+      bottom: 0;
+      left: 51px;
+      width: 3px;
+      height: 73px;
+      border-radius: 9px;
+      background: #88a67c;
+      transform: rotate(7deg);
+    }
+
+    .flower .leaf {
+      position: absolute;
+      bottom: 31px;
+      left: 29px;
+      width: 29px;
+      height: 14px;
+      border-radius: 100% 0 100% 0;
+      background: #a5bb90;
+      transform: rotate(20deg);
+    }
+
+    .flower .leaf::after {
+      position: absolute;
+      top: 8px;
+      left: 39px;
+      width: 25px;
+      height: 12px;
+      border-radius: 100% 0 100% 0;
+      background: #91ad82;
+      content: "";
+      transform: rotate(63deg);
+    }
+
+    .blossom {
+      position: absolute;
+      top: 5px;
+      left: 28px;
+      width: 55px;
+      height: 55px;
+      animation: bloom 1.1s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .blossom i {
+      position: absolute;
+      top: 2px;
+      left: 21px;
+      width: 14px;
+      height: 25px;
+      border-radius: 90% 90% 45% 45%;
+      background: #ed9db1;
+      transform-origin: 7px 25px;
+    }
+
+    .blossom i:nth-child(2) { transform: rotate(60deg); }
+    .blossom i:nth-child(3) { transform: rotate(120deg); }
+    .blossom i:nth-child(4) { transform: rotate(180deg); }
+    .blossom i:nth-child(5) { transform: rotate(240deg); }
+    .blossom i:nth-child(6) { transform: rotate(300deg); }
+
+    .blossom b {
+      position: absolute;
+      top: 21px;
+      left: 21px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f6cc83;
+    }
+
+    @keyframes bloom {
+      from { transform: scale(.2) rotate(-35deg); }
+      to { transform: scale(1) rotate(0); }
+    }
+
+    @keyframes flower-sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .album {
+      display: none;
+      padding: clamp(24px, 5vw, 52px);
+      animation: album-in .7s ease both;
+    }
+
+    .album.is-visible { display: block; }
+
+    @keyframes album-in {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .album-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .album-heading h2 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -.04em;
+    }
+
+    .album-heading p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .98rem;
+    }
+
+    .count {
+      flex: 0 0 auto;
+      color: var(--deep-rose);
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .82rem;
+      letter-spacing: .08em;
+    }
+
+    .spread {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, .7fr);
+      gap: 25px;
+      align-items: stretch;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: linear-gradient(115deg, #fffdfa 0%, #fffdfa 49.8%, #f7ede8 50%, #fffaf7 50.4%, #fffaf7 100%);
+      box-shadow: 0 12px 30px rgba(103, 70, 77, .08);
+    }
+
+    .main-photo-frame {
+      min-width: 0;
+      margin: 0;
+      padding: 10px 10px 42px;
+      background: white;
+      box-shadow: 0 6px 20px rgba(93, 65, 72, .12);
+      transform: rotate(-1deg);
+    }
+
+    .main-photo {
+      display: block;
+      width: 100%;
+      height: clamp(280px, 43vw, 440px);
+      object-fit: contain;
+      background: #f5efec;
+    }
+
+    .main-caption {
+      margin: 13px 2px 0;
+      color: #765d69;
+      font-size: 1.14rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .page-note {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 17px 18px;
+      text-align: center;
+    }
+
+    .page-note .tiny-flower {
+      margin-bottom: 13px;
+      color: var(--rose);
+      font-size: 2.4rem;
+    }
+
+    .page-note h3 {
+      margin: 0 0 12px;
+      color: var(--deep-rose);
+      font-size: 1.55rem;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .page-note p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 24px 0 13px;
+    }
+
+    .nav-button {
+      min-width: 116px;
+      min-height: 43px;
+      padding: 0 17px;
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .85rem;
+    }
+
+    .nav-button:disabled {
+      color: #a9969d;
+      background: #f1e8e7;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      max-width: min(40vw, 280px);
+      justify-content: center;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #e7cbd0;
+      cursor: pointer;
+    }
+
+    .dot[aria-current="true"] {
+      width: 19px;
+      border-radius: 99px;
+      background: var(--deep-rose);
+    }
+
+    .little-note {
+      margin-top: 25px;
+      padding: 23px 20px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .little-note p {
+      max-width: 650px;
+      margin: 0 auto 16px;
+      color: var(--muted);
+      font-size: 1.04rem;
+      line-height: 1.8;
+    }
+
+    .note-signoff {
+      display: none;
+      max-width: 630px !important;
+      margin: 15px auto 0 !important;
+      color: var(--ink) !important;
+      font-size: 1.12rem !important;
+      font-style: italic;
+    }
+
+    .note-signoff.is-visible {
+      display: block;
+      animation: album-in .5s ease both;
+    }
+
+    .note-button {
+      min-height: 42px;
+      padding: 0 18px;
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .82rem;
+    }
+
+    .footer {
+      margin: 16px 0 0;
+      color: #ae98a0;
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .72rem;
+      letter-spacing: .1em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 680px) {
+      .page { padding: 18px 12px; }
+      .book { border-radius: 19px; }
+      .cover {
+        min-height: auto;
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 42px 28px 54px;
+        text-align: center;
+      }
+      .cover-note { margin-right: auto; margin-left: auto; }
+      .cover-photo-wrap { width: min(75%, 265px); }
+      .cover-photo { height: 270px; }
+      .flower { right: 1%; bottom: 1%; transform: scale(.75); }
+      .album { padding: 28px 18px; }
+      .spread {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        background: #fffaf7;
+      }
+      .main-photo { height: min(105vw, 410px); }
+      .page-note { padding: 12px 10px 20px; }
+      .page-note .tiny-flower { margin-bottom: 5px; }
+      .controls { gap: 9px; }
+      .nav-button { min-width: 94px; padding: 0 12px; }
+      .dots { gap: 5px; }
+      .dot { width: 6px; height: 6px; }
+      .dot[aria-current="true"] { width: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="petals" aria-hidden="true">
+    <span class="petal" style="--left: 8%; --duration: 15s; --delay: -8s; --petal-color: #efb6c1"></span>
+    <span class="petal" style="--left: 24%; --duration: 19s; --delay: -14s; --petal-color: #f4d0b4"></span>
+    <span class="petal" style="--left: 43%; --duration: 17s; --delay: -3s; --petal-color: #e8b3c5"></span>
+    <span class="petal" style="--left: 66%; --duration: 21s; --delay: -12s; --petal-color: #f1cbbd"></span>
+    <span class="petal" style="--left: 84%; --duration: 16s; --delay: -6s; --petal-color: #e9b5b8"></span>
+    <span class="petal" style="--left: 95%; --duration: 23s; --delay: -18s; --petal-color: #f4d0b4"></span>
+  </div>
+
+  <main class="page">
+    <article class="book" aria-label="A little photo book for Kokiee">
+      <section class="cover" id="cover">
+        <div class="cover-copy">
+          <p class="eyebrow">A little book, just for you</p>
+          <h1>For my<br><span>dear Kokiee</span></h1>
+          <p class="cover-note">A few favorite pictures, a whole lot of love, and a little reminder of how much you mean to me.</p>
+          <button class="open-button" id="openBook" type="button">Open your book <span aria-hidden="true">♡</span></button>
+        </div>
+        <div class="cover-photo-wrap">
+          <img class="cover-photo" src="photo/WhatsApp%20Image%202026-12-05%20at%2012.41.55%20AM%20(1).jpeg" alt="A favorite photo of Kokiee">
+          <span class="photo-caption">My favorite kind of person</span>
+        </div>
+        <div class="flower" aria-hidden="true">
+          <div class="blossom"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
+          <div class="stem"></div><div class="leaf"></div>
+        </div>
+      </section>
+
+      <section class="album" id="album" aria-label="Photo album" aria-live="polite">
+        <header class="album-heading">
+          <div>
+            <p class="eyebrow">Little moments, lots of love</p>
+            <h2>Our photo book</h2>
+            <p>Every page comes with a reminder: you are so loved.</p>
+          </div>
+          <span class="count" id="photoCount">01 / 11</span>
+        </header>
+
+        <div class="spread">
+          <figure class="main-photo-frame">
+            <img class="main-photo" id="mainPhoto" src="" alt="">
+            <figcaption class="main-caption" id="photoCaption"></figcaption>
+          </figure>
+          <aside class="page-note">
+            <span class="tiny-flower" aria-hidden="true">✿</span>
+            <h3>A little reminder</h3>
+            <p id="pageMessage">You make the world around you softer and brighter just by being you.</p>
+          </aside>
+        </div>
+
+        <nav class="controls" aria-label="Photo book pages">
+          <button class="nav-button" id="previousPhoto" type="button" aria-label="Previous photo">← Previous</button>
+          <div class="dots" id="dots" aria-label="Choose a photo"></div>
+          <button class="nav-button" id="nextPhoto" type="button" aria-label="Next photo">Next →</button>
+        </nav>
+
+        <section class="little-note" aria-label="A note for Kokiee">
+          <p>To my best friend, Kokiee: thank you for being you. I love you so much, and I hope you always remember that you never have to face anything alone. I care about you, I’m cheering for you, and I’ll always be here for you — through the big things and the little things.</p>
+          <button class="note-button" id="readNote" type="button" aria-expanded="false">One more thing <span aria-hidden="true">♡</span></button>
+          <p class="note-signoff" id="noteSignoff">You deserve all the kindness, joy, and flowers in the world. I’m really lucky to call you my best friend. Love you always ♡</p>
+        </section>
+        <p class="footer">Made with love, just for you</p>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    const photos = [
+      "WhatsApp Image 2026-12-05 at 12.41.55 AM (1).jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.55 AM (2).jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.55 AM.jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.56 AM (1).jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.56 AM.jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.57 AM (1).jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.57 AM (2).jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.57 AM.jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.58 AM (1).jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.58 AM (2).jpeg",
+      "WhatsApp Image 2026-12-05 at 12.41.58 AM.jpeg"
+    ];
+    const captions = [
+      "A little moment, a forever favorite.",
+      "One of the many reasons I smile.",
+      "A lovely face and a lovely soul.",
+      "Saving this one in my heart.",
+      "The world is brighter with you in it.",
+      "A page full of affection, just for you.",
+      "Here's to all the little things that make you, you.",
+      "A favorite memory with my favorite friend.",
+      "You make ordinary days feel special.",
+      "A little reminder of how loved you are.",
+      "More reasons to be grateful for you.",
+      "Always cheering for you, always."
+    ];
+    const messages = [
+      "You make the world around you softer and brighter just by being you.",
+      "I hope you see even a little of the lovely person everyone else sees in you.",
+      "No matter what kind of day it is, you can always count on me.",
+      "You deserve to feel cared for, appreciated, and celebrated.",
+      "Thank you for being exactly who you are. That is more than enough.",
+      "I will always be in your corner, rooting for you with my whole heart."
+    ];
+
+    const cover = document.getElementById("cover");
+    const album = document.getElementById("album");
+    const mainPhoto = document.getElementById("mainPhoto");
+    const photoCaption = document.getElementById("photoCaption");
+    const photoCount = document.getElementById("photoCount");
+    const pageMessage = document.getElementById("pageMessage");
+    const previousPhoto = document.getElementById("previousPhoto");
+    const nextPhoto = document.getElementById("nextPhoto");
+    const dots = document.getElementById("dots");
+    let currentPhoto = 0;
+
+    function renderPhoto(index) {
+      currentPhoto = (index + photos.length) % photos.length;
+      mainPhoto.src = "photo/" + encodeURIComponent(photos[currentPhoto]);
+      mainPhoto.alt = "Photo " + (currentPhoto + 1) + " of Kokiee";
+      photoCaption.textContent = captions[currentPhoto];
+      photoCount.textContent = String(currentPhoto + 1).padStart(2, "0") + " / " + String(photos.length).padStart(2, "0");
+      pageMessage.textContent = messages[currentPhoto % messages.length];
+      previousPhoto.disabled = currentPhoto === 0;
+      nextPhoto.disabled = currentPhoto === photos.length - 1;
+      Array.from(dots.children).forEach(function (dot, dotIndex) {
+        if (dotIndex === currentPhoto) {
+          dot.setAttribute("aria-current", "true");
+        } else {
+          dot.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    photos.forEach(function (_, index) {
+      const dot = document.createElement("button");
+      dot.className = "dot";
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Go to photo " + (index + 1));
+      dot.addEventListener("click", function () { renderPhoto(index); });
+      dots.appendChild(dot);
+    });
+
+    document.getElementById("openBook").addEventListener("click", function () {
+      cover.classList.add("is-opening");
+      window.setTimeout(function () {
+        cover.hidden = true;
+        album.classList.add("is-visible");
+        renderPhoto(0);
+        document.getElementById("album").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 420);
+    });
+
+    previousPhoto.addEventListener("click", function () { renderPhoto(currentPhoto - 1); });
+    nextPhoto.addEventListener("click", function () { renderPhoto(currentPhoto + 1); });
+
+    document.getElementById("readNote").addEventListener("click", function (event) {
+      const signoff = document.getElementById("noteSignoff");
+      const isVisible = signoff.classList.toggle("is-visible");
+      event.currentTarget.setAttribute("aria-expanded", String(isVisible));
+      event.currentTarget.innerHTML = isVisible ? "Sending you a hug <span aria-hidden=\"true\">♡</span>" : "One more thing <span aria-hidden=\"true\">♡</span>";
+    });
+  </script>
+</body>
+</html>
